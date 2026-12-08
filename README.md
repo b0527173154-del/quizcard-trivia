@@ -1,2 +1,5 @@
-# quizcard-trivia
-QuizCard trivia
+# QuizCard טריוויה
+
+משחק טריוויה בסגנון קהוט: טלפונים עם קוד משחק, או כרטיסי נייר וסריקה במצלמה.
+
+לשחק: https://b0527173154-del.github.io/quizcard-trivia/

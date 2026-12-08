@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizCard טריוויה</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",Rubik,Arial,"Noto Sans Hebrew",sans-serif;background:#f2f0f7;color:#222}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h2{margin:0}
+.logo{font-weight:900;font-size:30px;color:#46178f;letter-spacing:.5px}
+.logo span{color:#e21b3c}
+.btn{border:0;border-radius:8px;padding:10px 16px;background:#fff;color:#333;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.primary{background:#46178f;color:#fff}
+.game .btn.primary{background:#fff;color:#46178f}
+.btn.danger{color:#c01030}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn.big{font-size:22px;padding:14px 28px}
+.btn.wide{width:100%;justify-content:center;padding:14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.list{display:flex;flex-direction:column;gap:10px}
+.qitem{background:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qitem small{display:block;color:#777}
+.panel{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:12px}
+.panel label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.panel label.chk{flex-direction:row;align-items:center;gap:10px;font-weight:600}
+.panel input[type=number],.panel input[type=text],.panel input:not([type]),.panel textarea{padding:9px;border:1px solid #ccc;border-radius:8px}
+.hint,.muted{color:#888;font-size:14px}
+.warn{background:#fff4d6;border-radius:8px;padding:8px 12px;font-size:14px}
+.title-in{flex:1;min-width:200px;font-size:22px;font-weight:700;padding:8px 12px;border:1px solid #ccc;border-radius:8px}
+.qedit{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.qedit textarea{width:100%;min-height:60px;font-size:18px;padding:10px;border:1px solid #ccc;border-radius:8px;resize:vertical}
+.imgrow{margin:8px 0;display:flex;gap:10px;align-items:center}
+.imgrow img{max-height:90px;border-radius:6px}
+.ans-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ae{display:flex;align-items:center;gap:8px;border-radius:8px;padding:6px 8px;color:#fff}
+.ae input:not([type=radio]){flex:1;border:0;border-radius:6px;padding:8px;min-width:0}
+.ae input[type=radio]{width:22px;height:22px;accent-color:#fff}
+.c0{background:#e21b3c}.c1{background:#1368ce}.c2{background:#d89e00}.c3{background:#26890c}
+.err{color:#ffd0d0;min-height:20px;font-weight:700}
+.panel .err{color:#c01030}
+
+/* game */
+#app.g{background:#46178f;min-height:100vh;color:#fff}
+.game{min-height:100vh;display:flex;flex-direction:column;padding:16px;gap:14px}
+.center{text-align:center}
+.lob-top{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;align-items:stretch}
+.pinbox{background:#fff;color:#333;border-radius:12px;padding:14px 22px;text-align:center;font-size:20px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.pin b{font-size:56px;letter-spacing:4px;color:#46178f}
+.qr{background:#fff;border-radius:12px;padding:6px;display:flex;align-items:center}
+.qr:empty{display:none}
+.qr svg{display:block;width:170px;height:170px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:flex-start;flex:1}
+.chip{background:rgba(255,255,255,.18);padding:10px 18px;border-radius:8px;font-weight:700;font-size:22px;cursor:pointer}
+.chip.new{animation:pop .3s}
+.chip:hover{text-decoration:line-through}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qbar{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.timer{background:#fff;color:#46178f;border-radius:50%;width:74px;height:74px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+.qtext{background:#fff;color:#222;border-radius:10px;padding:18px;text-align:center;font-size:clamp(22px,3.4vw,48px);font-weight:800}
+.qmid{flex:1;display:flex;gap:14px;justify-content:center;align-items:center;min-height:120px}
+.qimg{max-height:34vh;max-width:50%;border-radius:10px;background:#fff}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{color:#fff;border:0;border-radius:10px;padding:18px;display:flex;align-items:center;gap:14px;font-size:clamp(18px,2.4vw,32px);font-weight:800;min-height:84px;box-shadow:0 4px 0 rgba(0,0,0,.25);text-align:start}
+.ans .al{background:rgba(0,0,0,.22);border-radius:6px;padding:0 10px}
+.ans.dim{opacity:.3}
+.ans.right{outline:6px solid #fff}
+.ans .cnt{margin-inline-start:auto;font-size:.9em}
+.intro .qtext{font-size:clamp(28px,5vw,64px);margin:auto 0}
+.progress{height:10px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
+.progress div{height:100%;background:#fff;width:0;animation:grow 3s linear forwards}
+@keyframes grow{to{width:100%}}
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:22px;height:34vh}
+.bar{width:90px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-weight:800;font-size:24px}
+.bar .b{width:100%;border-radius:6px 6px 0 0;min-height:8px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cc{background:rgba(255,255,255,.14);border-radius:6px;padding:4px 9px;font-weight:700;font-size:15px}
+.cc.on{background:#fff;color:#46178f}
+.cc.ok{background:#26890c;color:#fff}.cc.bad{background:#e21b3c;color:#fff}
+.board{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.brow{background:#fff;color:#333;border-radius:8px;padding:14px 18px;display:flex;justify-content:space-between;font-size:24px;font-weight:800}
+.brow.me{outline:4px solid #d89e00}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;height:42vh}
+.pod{width:190px;background:#fff;color:#46178f;border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;font-weight:900;font-size:22px;text-align:center}
+.pod .m{font-size:44px}
+.campanel{position:relative;width:min(46vw,62vh);flex:none}
+.camwrap{background:#000;border-radius:10px;overflow:hidden}
+.camview{position:relative}
+.camview video{width:100%;display:block}
+.camview canvas{position:absolute;inset:0;width:100%;height:100%}
+.camctl{display:flex;gap:6px;align-items:center;padding:6px;background:#222;flex-wrap:wrap;font-size:13px;color:#ddd}
+.camctl select{max-width:200px}
+/* player */
+.pv .pbox{background:#fff;color:#333;border-radius:12px;padding:24px;max-width:380px;margin:auto;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}
+.pv input{padding:14px;font-size:22px;border:2px solid #ccc;border-radius:8px;text-align:center}
+.pmsg{margin:auto;text-align:center;font-size:26px;font-weight:800;display:flex;flex-direction:column;gap:12px;align-items:center}
+.pmsg .ic{font-size:80px}
+.pmsg small{font-size:18px;font-weight:600;opacity:.85}
+.pq .ans-grid{flex:1}
+.pq .ans{justify-content:center;flex-direction:column;font-size:22px}
+.pqh{text-align:center;font-weight:700}
+.pqt{text-align:center;font-size:20px;font-weight:700}
+#app.g.ok{background:#26890c}#app.g.bad{background:#c01030}
+/* printable cards */
+#print-area{display:none}
+.pcard{width:13cm;height:13cm;position:relative;border:1px dashed #bbb;margin:.4cm auto;background:#fff;color:#000;page-break-inside:avoid;break-inside:avoid}
+.pmark{position:absolute;left:2.25cm;top:2.25cm;width:8.5cm;height:8.5cm}
+.pmark svg{display:block}
+.pl{position:absolute;font:900 .95cm Arial,sans-serif;line-height:1}
+.pl.t{top:.55cm;left:50%;transform:translateX(-50%)}
+.pl.b{bottom:.55cm;left:50%;transform:translateX(-50%) rotate(180deg)}
+.pl.r{right:.55cm;top:50%;transform:translateY(-50%) rotate(90deg)}
+.pl.l{left:.55cm;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.pnum{position:absolute;top:.3cm;right:.35cm;font:700 .42cm Arial,sans-serif;color:#999;max-width:3.2cm;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppage{page-break-after:always;break-after:page}
+.preview{display:flex;justify-content:center;margin-top:14px}
+.preview .pcard{zoom:.55}
+@page{size:A4;margin:.6cm}
+@media print{
+  body{background:#fff}
+  #app{display:none!important}
+  #print-area{display:block}
+}
+@media (max-width:700px){
+  .ans-edit{grid-template-columns:1fr}
+  .qmid{flex-direction:column}.campanel{width:100%}.qimg{max-width:100%}
+  .pod{width:30%}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-area"></div>
+<script>
+/* QuizCard marker detector — pure JS, works offline.
+   Card marker: 7x7 grid, black outer ring, 5x5 inner code.
+   Card rotation (which side is up) = the student's answer. */
+const QCDetector = (function () {
+  const NCODES = 60;
+  const rot = c => { let r = 0; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((c >> (i * 5 + j)) & 1) r |= 1 << (j * 5 + (4 - i)); return r; };
+  const pop = x => { let n = 0; while (x) { x &= x - 1; n++; } return n; };
+  const codes = [], table = [];
+  (function gen() {
+    let seed = 20261208 >>> 0;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed; };
+    const all = []; let tries = 0;
+    while (codes.length < NCODES && tries < 2000000) {
+      tries++;
+      const c = rnd() >>> 7;
+      const p = pop(c); if (p < 10 || p > 15) continue;
+      const r1 = rot(c), r2 = rot(r1), r3 = rot(r2);
+      if (pop(c ^ r1) < 5 || pop(c ^ r2) < 5 || pop(c ^ r3) < 5) continue;
+      let ok = true; for (const a of all) if (pop(a ^ c) < 5) { ok = false; break; }
+      if (!ok) continue;
+      codes.push(c); all.push(c, r1, r2, r3);
+      [c, r1, r2, r3].forEach((v, k) => table.push({ v, id: codes.length, k }));
+    }
+  })();
+
+  // k = clockwise quarter-turns of the card. Top side: k0=A(0), k1=D(3), k2=C(2), k3=B(1)
+  const K2ANS = [0, 3, 2, 1];
+
+  function markerSVG(id) {
+    const c = codes[id - 1]; if (c == null) return '';
+    let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" shape-rendering="crispEdges" width="100%" height="100%"><rect width="7" height="7" fill="#000"/><rect x="1" y="1" width="5" height="5" fill="#fff"/>';
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((c >> (i * 5 + j)) & 1) s += `<rect x="${j + 1}" y="${i + 1}" width="1.02" height="1.02" fill="#000"/>`;
+    return s + '</svg>';
+  }
+
+  function sq2quad(p) {
+    const [x0, y0] = p[0], [x1, y1] = p[1], [x2, y2] = p[2], [x3, y3] = p[3];
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    let a, b, c, d, e, f, g, h;
+    if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) { a = x1 - x0; b = x2 - x1; c = x0; d = y1 - y0; e = y2 - y1; f = y0; g = 0; h = 0; }
+    else {
+      const den = dx1 * dy2 - dx2 * dy1; if (Math.abs(den) < 1e-9) return null;
+      g = (dx3 * dy2 - dx2 * dy3) / den; h = (dx1 * dy3 - dx3 * dy1) / den;
+      a = x1 - x0 + g * x1; b = x3 - x0 + h * x3; c = x0; d = y1 - y0 + g * y1; e = y3 - y0 + h * y3; f = y0;
+    }
+    return (u, v) => { const w = g * u + h * v + 1; return [(a * u + b * v + c) / w, (d * u + e * v + f) / w]; };
+  }
+
+  function findCorners(q, len, W) {
+    let cx = 0, cy = 0;
+    for (let i = 0; i < len; i++) { const p = q[i]; cx += p % W; cy += (p / W) | 0; }
+    cx /= len; cy /= len;
+    let best = -1, p1 = null, p2 = null;
+    for (let i = 0; i < len; i++) { const p = q[i], x = p % W, y = (p / W) | 0, dd = (x - cx) ** 2 + (y - cy) ** 2; if (dd > best) { best = dd; p1 = [x, y]; } }
+    best = -1;
+    for (let i = 0; i < len; i++) { const p = q[i], x = p % W, y = (p / W) | 0, dd = (x - p1[0]) ** 2 + (y - p1[1]) ** 2; if (dd > best) { best = dd; p2 = [x, y]; } }
+    const ux = p2[0] - p1[0], uy = p2[1] - p1[1], L = Math.hypot(ux, uy);
+    if (L < 10) return null;
+    let bp = -Infinity, bn = Infinity, p3 = null, p4 = null;
+    for (let i = 0; i < len; i++) {
+      const p = q[i], x = p % W, y = (p / W) | 0, cr = ux * (y - p1[1]) - uy * (x - p1[0]);
+      if (cr > bp) { bp = cr; p3 = [x, y]; } if (cr < bn) { bn = cr; p4 = [x, y]; }
+    }
+    if (bp / L < L * 0.25 || -bn / L < L * 0.25) return null;
+    const pts = [p1, p3, p2, p4];
+    const mx = (p1[0] + p2[0] + p3[0] + p4[0]) / 4, my = (p1[1] + p2[1] + p3[1] + p4[1]) / 4;
+    // push corners outward half a pixel (pixel centres -> pixel edges)
+    for (const pt of pts) { const dx = pt[0] - mx, dy = pt[1] - my, dl = Math.hypot(dx, dy) || 1; pt[0] += dx / dl * 0.7; pt[1] += dy / dl * 0.7; }
+    pts.sort((a, b) => Math.atan2(a[1] - my, a[0] - mx) - Math.atan2(b[1] - my, b[0] - mx));
+    let si = 0; for (let i = 1; i < 4; i++) if (pts[i][0] + pts[i][1] < pts[si][0] + pts[si][1]) si = i;
+    const out = [0, 1, 2, 3].map(i => pts[(si + i) % 4]);
+    const sides = [0, 1, 2, 3].map(i => Math.hypot(out[i][0] - out[(i + 1) % 4][0], out[i][1] - out[(i + 1) % 4][1]));
+    if (Math.min(...sides) / Math.max(...sides) < 0.4) return null;
+    return out;
+  }
+
+  function readMarker(g, W, H, quad) {
+    const f = sq2quad(quad); if (!f) return null;
+    const sample = (u, v) => { const [x, y] = f(u, v); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= W || yi >= H) return -1; return g[yi * W + xi]; };
+    const vals = new Float32Array(49);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      let s = 0, c = 0;
+      for (const du of [-0.22, 0, 0.22]) for (const dv of [-0.22, 0, 0.22]) { const v = sample((j + 0.5 + du) / 7, (i + 0.5 + dv) / 7); if (v >= 0) { s += v; c++; } }
+      if (!c) return null; vals[i * 7 + j] = s / c;
+    }
+    let ws = 0, wc = 0;
+    for (const t of [0.25, 0.75]) for (const [u, v] of [[t, -0.06], [t, 1.06], [-0.06, t], [1.06, t]]) { const s = sample(u, v); if (s >= 0) { ws += s; wc++; } }
+    if (wc < 4) return null;
+    const white = ws / wc;
+    let bs = 0; const ring = [];
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i === 0 || j === 0 || i === 6 || j === 6) { ring.push(vals[i * 7 + j]); bs += vals[i * 7 + j]; }
+    const black = bs / ring.length;
+    if (white - black < 25) return null;
+    const thr = (white + black) / 2;
+    if (ring.filter(v => v < thr).length < 22) return null;
+    let bits = 0, innerMax = 0, innerMin = 255;
+    for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) { const v = vals[i * 7 + j]; if (v < thr) bits |= 1 << ((i - 1) * 5 + (j - 1)); innerMax = Math.max(innerMax, v); innerMin = Math.min(innerMin, v); }
+    if (innerMax - innerMin < (white - black) * 0.4) return null;
+    let best = 99, bi = null;
+    for (const e of table) { const dd = pop(e.v ^ bits); if (dd < best) { best = dd; bi = e; } }
+    if (best > 2) return null;
+    return { id: bi.id, k: bi.k, answer: K2ANS[bi.k], corners: quad, center: f(0.5, 0.5), err: best };
+  }
+
+  function detect(img, opts) {
+    opts = opts || {};
+    const W = img.width, H = img.height, d = img.data, n = W * H;
+    const g = new Uint8Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    const W1 = W + 1, ii = new Uint32Array(W1 * (H + 1));
+    for (let y = 0; y < H; y++) { let s = 0; const r = y * W, ir = (y + 1) * W1, pr = y * W1; for (let x = 0; x < W; x++) { s += g[r + x]; ii[ir + x + 1] = ii[pr + x + 1] + s; } }
+    const half = Math.max(6, (W / 20) | 0);
+    const bin = new Uint8Array(n);
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.max(0, y - half), y1 = Math.min(H, y + half + 1);
+      for (let x = 0; x < W; x++) {
+        const x0 = Math.max(0, x - half), x1 = Math.min(W, x + half + 1);
+        const sum = ii[y1 * W1 + x1] - ii[y0 * W1 + x1] - ii[y1 * W1 + x0] + ii[y0 * W1 + x0];
+        const cnt = (x1 - x0) * (y1 - y0), p = y * W + x;
+        if (g[p] * cnt * 100 < sum * 85) bin[p] = 1;
+      }
+    }
+    const lab = new Uint8Array(n), q = new Int32Array(n), found = new Map();
+    const minSide = opts.minSide || 14;
+    for (let s = 0; s < n; s++) {
+      if (!bin[s] || lab[s]) continue;
+      let head = 0, tail = 0; q[tail++] = s; lab[s] = 1;
+      let minx = W, maxx = 0, miny = H, maxy = 0;
+      while (head < tail) {
+        const p = q[head++], x = p % W, y = (p / W) | 0;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+        if (x > 0 && bin[p - 1] && !lab[p - 1]) { lab[p - 1] = 1; q[tail++] = p - 1; }
+        if (x < W - 1 && bin[p + 1] && !lab[p + 1]) { lab[p + 1] = 1; q[tail++] = p + 1; }
+        if (y > 0 && bin[p - W] && !lab[p - W]) { lab[p - W] = 1; q[tail++] = p - W; }
+        if (y < H - 1 && bin[p + W] && !lab[p + W]) { lab[p + W] = 1; q[tail++] = p + W; }
+      }
+      const bw = maxx - minx + 1, bh = maxy - miny + 1;
+      if (tail < 40 || bw < minSide || bh < minSide || bw > W * 0.8 || bh > H * 0.95) continue;
+      const ar = bw / bh; if (ar < 0.3 || ar > 3.3) continue;
+      const fill = tail / (bw * bh); if (fill < 0.12 || fill > 0.97) continue;
+      const quad = findCorners(q, tail, W); if (!quad) continue;
+      const m = readMarker(g, W, H, quad);
+      if (m && m.id <= (opts.maxId || NCODES)) { const prev = found.get(m.id); if (!prev || m.err < prev.err) found.set(m.id, m); }
+    }
+    return [...found.values()];
+  }
+
+  return { detect, markerSVG, codes, count: codes.length };
+})();
+
+</script>
+<script>
+/* QuizCard Trivia — Kahoot-style game: phones (PIN) + rotated paper cards */
+const PEER_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const QR_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const PROC_W = 1280;
+const LET = ['א', 'ב', 'ג', 'ד'];
+const SHAPES = ['<polygon points="12,3 22,21 2,21"/>', '<polygon points="12,1.5 22.5,12 12,22.5 1.5,12"/>', '<circle cx="12" cy="12" r="10"/>', '<rect x="3" y="3" width="18" height="18"/>'];
+const TIMES = [5, 10, 20, 30, 60, 90, 120, 0];
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shape = (i, s = 30) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="#fff" style="flex:none">${SHAPES[i]}</svg>`;
+function view(html, cls = '') { app.className = cls; app.innerHTML = html; window.scrollTo(0, 0); }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('השמירה נכשלה — ייתכן שהזיכרון מלא. נסו להקטין או להסיר תמונות, וייצאו את החידון לקובץ.'); return false; } }
+};
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] || (scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete scripts[src]; rej(new Error('load')); }; document.head.appendChild(s);
+  }));
+}
+let AC;
+function beep(f = 440, d = .12, type = 'sine', vol = .15) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = vol;
+    o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.stop(AC.currentTime + d + .03);
+  } catch (e) { }
+}
+const chime = () => { beep(523, .15); setTimeout(() => beep(659, .15), 120); setTimeout(() => beep(784, .3), 240); };
+function download(name, text, type = 'application/json') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------------- data ---------------- */
+function sampleQuiz() {
+  const Q = (text, answers, correct, time = 20) => ({ text, answers, correct, time, image: '' });
+  return {
+    title: 'חידון ידע כללי — דוגמה', questions: [
+      Q('כמה ימים יש בשבוע?', ['5', '6', '7', '8'], 2, 10),
+      Q('מהי עיר הבירה של צרפת?', ['רומא', 'פריז', 'מדריד', 'ברלין'], 1),
+      Q('כמה רגליים יש לעכביש?', ['6', '8', '10', '4'], 1),
+      Q('איזה כוכב לכת הכי קרוב לשמש?', ['נוגה', 'מאדים', 'כוכב חמה', 'צדק'], 2),
+      Q('כמה זה 7 × 8?', ['54', '56', '58', '64'], 1),
+      Q('האם הלווייתן הוא דג?', ['כן', 'לא'], 1, 10),
+      Q('מהו ההר הגבוה בעולם?', ['אוורסט', 'קילימנג׳רו', 'החרמון', 'מון בלאן'], 0)
+    ]
+  };
+}
+let quizzes = store.get('qc_quizzes', null);
+if (!Array.isArray(quizzes) || !quizzes.length) { quizzes = [sampleQuiz()]; store.set('qc_quizzes', quizzes); }
+const saveQuizzes = () => store.set('qc_quizzes', quizzes);
+let settings = Object.assign({ joinUrl: '', speed: true, cardCount: 30, phones: true, cards: false }, store.get('qc_settings', {}));
+const saveSettings = () => store.set('qc_settings', settings);
+let roster = store.get('qc_roster', []);
+
+/* ---------------- home ---------------- */
+function home() {
+  teardown();
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  view(`<div class="wrap">
+  <header class="top"><div class="logo">QuizCard <span>טריוויה</span></div></header>
+  <div class="actions">
+    <button class="btn primary" onclick="editQuiz()">+ חידון חדש</button>
+    <label class="btn">📂 ייבוא חידון<input type="file" accept=".json,application/json" hidden onchange="importQuiz(this.files[0])"></label>
+    <button class="btn" onclick="cardsView()">🖨️ הדפסת כרטיסים</button>
+    <button class="btn" onclick="joinView()">📱 הצטרפות כשחקן</button>
+  </div>
+  <div class="list">${quizzes.map((z, i) => `<div class="qitem"><div><b>${esc(z.title || 'ללא שם')}</b><small>${z.questions.length} שאלות</small></div>
+    <div class="row"><button class="btn primary" onclick="setupGame(${i})">▶ הפעלה</button><button class="btn" onclick="editQuiz(${i})">עריכה</button>
+    <button class="btn" onclick="dupQuiz(${i})">שכפול</button><button class="btn" onclick="exportQuiz(${i})">ייצוא</button><button class="btn danger" onclick="delQuiz(${i})">מחיקה</button></div></div>`).join('')}</div>
+  </div>`);
+}
+function dupQuiz(i) { const z = JSON.parse(JSON.stringify(quizzes[i])); z.title += ' (עותק)'; quizzes.splice(i + 1, 0, z); saveQuizzes(); home(); }
+function delQuiz(i) { if (!confirm(`למחוק את "${quizzes[i].title}"?`)) return; quizzes.splice(i, 1); if (!quizzes.length) quizzes.push(sampleQuiz()); saveQuizzes(); home(); }
+function exportQuiz(i) { download((quizzes[i].title || 'quiz').replace(/[\\/:*?"<>|]/g, '') + '.json', JSON.stringify(quizzes[i], null, 1)); }
+function importQuiz(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const z = JSON.parse(r.result);
+      if (!z || !Array.isArray(z.questions)) throw 0;
+      z.questions = z.questions.filter(q => q && q.text && Array.isArray(q.answers) && q.answers.length >= 2).map(q => ({ text: String(q.text), answers: q.answers.slice(0, 4).map(String), correct: Math.min(+q.correct || 0, q.answers.length - 1), time: TIMES.includes(+q.time) ? +q.time : 20, image: q.image || '' }));
+      if (!z.questions.length) throw 0;
+      quizzes.push({ title: String(z.title || 'חידון מיובא'), questions: z.questions }); saveQuizzes(); home();
+    } catch (e) { alert('הקובץ אינו חידון תקין'); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------------- editor ---------------- */
+let E = null, EI = -1;
+const newQ = () => ({ text: '', answers: ['', '', '', ''], correct: 0, time: 20, image: '' });
+function editQuiz(i) {
+  EI = i ?? -1;
+  E = i != null ? JSON.parse(JSON.stringify(quizzes[i])) : { title: '', questions: [newQ()] };
+  E.questions.forEach(q => { while (q.answers.length < 4) q.answers.push(''); });
+  renderEditor();
+}
+function renderEditor(keepScroll) {
+  const y = window.scrollY;
+  view(`<div class="wrap">
+  <header class="top"><button class="btn" onclick="if(confirm('לצאת בלי לשמור?'))home()">→ חזרה</button>
+    <input class="title-in" placeholder="שם החידון" value="${esc(E.title)}" oninput="E.title=this.value">
+    <button class="btn primary" onclick="saveQuiz()">💾 שמירה</button></header>
+  ${E.questions.map((q, i) => `<div class="qedit">
+    <div class="qhead"><b>שאלה ${i + 1}</b><div class="row">
+      <select onchange="E.questions[${i}].time=+this.value">${TIMES.map(t => `<option value="${t}" ${q.time == t ? 'selected' : ''}>${t ? t + ' שניות' : 'ללא הגבלת זמן'}</option>`).join('')}</select>
+      <button class="btn sm" onclick="moveQ(${i},-1)" title="למעלה">▲</button><button class="btn sm" onclick="moveQ(${i},1)" title="למטה">▼</button>
+      <button class="btn sm danger" onclick="delQ(${i})" title="מחיקה">✕</button></div></div>
+    <textarea placeholder="כתבו כאן את השאלה" oninput="E.questions[${i}].text=this.value">${esc(q.text)}</textarea>
+    <div class="imgrow">${q.image ? `<img src="${q.image}" alt=""><button class="btn sm" onclick="E.questions[${i}].image='';renderEditor(1)">הסרת תמונה</button>`
+      : `<label class="btn sm">🖼️ הוספת תמונה<input type="file" accept="image/*" hidden onchange="addImage(${i},this.files[0])"></label>`}</div>
+    <div class="ans-edit">${[0, 1, 2, 3].map(j => `<label class="ae c${j}">${shape(j, 22)}
+      <input placeholder="תשובה ${LET[j]}${j > 1 ? ' (רשות)' : ''}" value="${esc(q.answers[j])}" oninput="E.questions[${i}].answers[${j}]=this.value">
+      <input type="radio" name="cor${i}" ${q.correct == j ? 'checked' : ''} onchange="E.questions[${i}].correct=${j}" title="זו התשובה הנכונה"></label>`).join('')}</div>
+    <small class="hint">סמנו את העיגול שליד התשובה הנכונה. אפשר להשאיר תשובות ג׳ ו־ד׳ ריקות.</small>
+  </div>`).join('')}
+  <button class="btn wide" onclick="E.questions.push(newQ());renderEditor(2)">+ הוספת שאלה</button>
+  </div>`);
+  if (keepScroll === 1) window.scrollTo(0, y);
+  if (keepScroll === 2) window.scrollTo(0, document.body.scrollHeight);
+}
+function moveQ(i, d) { const j = i + d; if (j < 0 || j >= E.questions.length) return; [E.questions[i], E.questions[j]] = [E.questions[j], E.questions[i]]; renderEditor(1); }
+function delQ(i) { if (E.questions.length < 2) return alert('חייבת להיות לפחות שאלה אחת'); if (!confirm('למחוק את השאלה?')) return; E.questions.splice(i, 1); renderEditor(1); }
+function addImage(i, file) {
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const sc = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    E.questions[i].image = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(img.src); renderEditor(1);
+  };
+  img.src = URL.createObjectURL(file);
+}
+function saveQuiz() {
+  if (!E.title.trim()) return alert('נא לתת שם לחידון');
+  const out = { title: E.title.trim(), questions: [] };
+  for (let i = 0; i < E.questions.length; i++) {
+    const q = E.questions[i];
+    if (!q.text.trim()) return alert(`שאלה ${i + 1}: חסר טקסט`);
+    const keep = [0, 1, 2, 3].filter(j => q.answers[j] && q.answers[j].trim());
+    if (keep.length < 2) return alert(`שאלה ${i + 1}: צריך לפחות שתי תשובות`);
+    if (!keep.includes(+q.correct)) return alert(`שאלה ${i + 1}: התשובה שסומנה כנכונה ריקה`);
+    out.questions.push({ text: q.text.trim(), answers: keep.map(j => q.answers[j].trim()), correct: keep.indexOf(+q.correct), time: +q.time, image: q.image || '' });
+  }
+  if (EI >= 0) quizzes[EI] = out; else quizzes.push(out);
+  if (saveQuizzes()) home();
+}
+
+/* ---------------- printable cards ---------------- */
+function cardHTML(n, name) {
+  return `<div class="pcard"><div class="pnum">#${n}${name ? ' · ' + esc(name) : ''}</div>
+  <div class="pl t">${LET[0]}</div><div class="pl r">${LET[1]}</div><div class="pl b">${LET[2]}</div><div class="pl l">${LET[3]}</div>
+  <div class="pmark">${QCDetector.markerSVG(n)}</div></div>`;
+}
+function cardsView() {
+  view(`<div class="wrap"><header class="top"><button class="btn" onclick="home()">→ חזרה</button><h2>הדפסת כרטיסי תשובה</h2></header>
+  <div class="panel">
+    <p style="margin:0">לכל תלמיד יש כרטיס עם מספר קבוע. כדי לענות, התלמיד מסובב את הכרטיס כך שהאות של התשובה שלו תהיה <b>למעלה</b>, ומרים אותו מול המצלמה. המצלמה קוראת את כל הכיתה בבת אחת, והאות קטנה מספיק כדי שהחברים לא יעתיקו.</p>
+    <label>מספר כרטיסים (עד ${QCDetector.count})<input type="number" id="cc" min="1" max="${QCDetector.count}" value="${settings.cardCount}"></label>
+    <label>שמות התלמידים — שם בכל שורה, לפי מספר הכרטיס (רשות)<textarea id="names" rows="8" placeholder="שורה 1 = כרטיס 1&#10;שורה 2 = כרטיס 2">${esc(roster.join('\n'))}</textarea></label>
+    <div class="row"><button class="btn primary" onclick="printCards()">🖨️ הדפסה (2 כרטיסים בעמוד A4)</button><button class="btn" onclick="saveRoster();alert('הרשימה נשמרה')">שמירת הרשימה</button></div>
+    <small class="hint">טיפ: הדפיסו על נייר עבה או הדביקו על קרטון. אל תכתבו ואל תקפלו את הריבוע השחור.</small>
+  </div>
+  <div class="preview">${cardHTML(1, roster[0] || '')}</div></div>`);
+}
+function saveRoster() {
+  const n = Math.max(1, Math.min(QCDetector.count, +$('#cc').value || 30));
+  settings.cardCount = n; saveSettings();
+  roster = $('#names').value.split('\n').map(s => s.trim()); while (roster.length && !roster[roster.length - 1]) roster.pop();
+  store.set('qc_roster', roster);
+  return n;
+}
+function printCards() {
+  const n = saveRoster(); let html = '';
+  for (let i = 1; i <= n; i += 2) html += `<div class="ppage">${cardHTML(i, roster[i - 1])}${i + 1 <= n ? cardHTML(i + 1, roster[i]) : ''}</div>`;
+  document.getElementById('print-area').innerHTML = html;
+  setTimeout(() => window.print(), 100);
+}
+
+/* ---------------- camera + card scanning (shared by host and scanner phone) ---------------- */
+const CAM = { stream: null, running: false, active: false, wrap: null, hist: {}, onDetect: null, isRecorded: null, maxId: 60, timer: 0 };
+function camDom() {
+  if (CAM.wrap) return;
+  const w = document.createElement('div'); w.className = 'camwrap';
+  w.innerHTML = `<div class="camview"><video playsinline muted autoplay></video><canvas></canvas></div>
+  <div class="camctl"><select title="בחירת מצלמה"></select><button class="btn sm">📷 הפעלת מצלמה</button><span class="camstat"></span></div>`;
+  CAM.wrap = w; CAM.video = w.querySelector('video'); CAM.ov = w.querySelector('canvas'); CAM.sel = w.querySelector('select');
+  CAM.stat = w.querySelector('.camstat'); CAM.proc = document.createElement('canvas');
+  w.querySelector('button').onclick = () => camStart();
+  CAM.sel.onchange = () => { settings.camId = CAM.sel.value; saveSettings(); camStart(); };
+}
+function camAttach(target) {
+  camDom(); if (!target) return; target.appendChild(CAM.wrap);
+  if (CAM.stream) CAM.video.play().catch(() => { }); else camStart();
+}
+async function camStart() {
+  camStop();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { CAM.stat.textContent = 'הדפדפן לא מאפשר מצלמה כאן (נדרש https או קובץ מקומי)'; return; }
+  CAM.stat.textContent = 'מפעיל מצלמה...';
+  const want = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  const id = settings.camId;
+  try {
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: id ? { ...want, deviceId: { exact: id } } : { ...want, facingMode: 'environment' } });
+  } catch (e) {
+    try { CAM.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true }); }
+    catch (e2) { CAM.stat.textContent = 'אין גישה למצלמה — אשרו הרשאה ונסו שוב'; return; }
+  }
+  CAM.video.srcObject = CAM.stream; CAM.video.play().catch(() => { });
+  CAM.running = true; CAM.stat.textContent = '';
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const cur = CAM.stream.getVideoTracks()[0].getSettings().deviceId;
+    CAM.sel.innerHTML = devs.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === cur ? 'selected' : ''}>${esc(d.label || 'מצלמה ' + (i + 1))}</option>`).join('');
+  } catch (e) { }
+  camLoop();
+}
+function camStop() {
+  CAM.running = false; clearTimeout(CAM.timer);
+  if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
+  CAM.stream = null;
+}
+function camLoop() {
+  if (!CAM.running) return;
+  const v = CAM.video, ov = CAM.ov;
+  if (v.readyState >= 2 && v.videoWidth) {
+    const sc = Math.min(1, PROC_W / v.videoWidth), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
+    if (CAM.proc.width !== w || CAM.proc.height !== h) { CAM.proc.width = ov.width = w; CAM.proc.height = ov.height = h; }
+    const o = ov.getContext('2d'); o.clearRect(0, 0, w, h);
+    if (CAM.active) {
+      const x = CAM.proc.getContext('2d', { willReadFrequently: true });
+      x.drawImage(v, 0, 0, w, h);
+      const found = QCDetector.detect(x.getImageData(0, 0, w, h), { maxId: CAM.maxId });
+      const now = Date.now();
+      for (const m of found) {
+        const hst = CAM.hist[m.id];
+        if (hst && hst.ans === m.answer && now - hst.t < 1500) { hst.n++; hst.t = now; } else CAM.hist[m.id] = { ans: m.answer, n: 1, t: now };
+        if (CAM.hist[m.id].n >= 2 && CAM.onDetect) CAM.onDetect(m.id, m.answer);
+        const rec = CAM.isRecorded ? CAM.isRecorded(m.id, m.answer) : true;
+        o.lineWidth = Math.max(3, w / 300); o.strokeStyle = rec ? '#2ee86a' : '#ffd400';
+        o.beginPath(); m.corners.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.closePath(); o.stroke();
+        const fs = Math.max(16, w / 50); o.font = `bold ${fs}px Arial`; const label = '#' + m.id;
+        o.fillStyle = rec ? '#2ee86a' : '#ffd400'; o.fillRect(m.center[0] - fs * 1.3, m.center[1] - fs * .7, fs * 2.6, fs * 1.4);
+        o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(label, m.center[0], m.center[1]);
+      }
+    }
+  }
+  CAM.timer = setTimeout(camLoop, 70);
+}
+
+/* ---------------- host ---------------- */
+let G = null;
+function defaultJoinUrl() { return settings.joinUrl || (/^https?:/.test(location.protocol) ? location.origin + location.pathname : ''); }
+function setupGame(i) {
+  const z = quizzes[i], isFile = location.protocol === 'file:';
+  view(`<div class="wrap"><header class="top"><button class="btn" onclick="home()">→ חזרה</button><h2>${esc(z.title)}</h2></header>
+  <div class="panel">
+    <h3 style="margin:0">איך המשתתפים עונים?</h3>
+    <label class="chk"><input type="checkbox" id="mPh" ${settings.phones ? 'checked' : ''}> 📱 טלפונים עם קוד משחק (PIN) — דורש אינטרנט</label>
+    <label class="chk"><input type="checkbox" id="mCd" ${settings.cards ? 'checked' : ''}> 🃏 כרטיסי נייר וסריקה במצלמה — עובד גם בלי אינטרנט</label>
+    <label>מספר הכרטיסים בכיתה<input type="number" id="cc" min="1" max="${QCDetector.count}" value="${settings.cardCount}"></label>
+    <label class="chk"><input type="checkbox" id="spd" ${settings.speed ? 'checked' : ''}> ניקוד לפי מהירות בטלפונים (כמו קהוט). בכרטיסים תשובה נכונה שווה תמיד 1000.</label>
+    <label>כתובת ההצטרפות לטלפונים (איפה שהקובץ הזה מאוחסן ברשת)<input id="ju" dir="ltr" value="${esc(defaultJoinUrl())}" placeholder="https://example.com/quizcard.html"></label>
+    ${isFile ? `<div class="warn">הקובץ פתוח מהמחשב, לכן טלפונים לא יכולים לפתוח אותו מכאן. כדי לשחק עם טלפונים צריך להעלות את הקובץ הזה לאתר (למשל GitHub Pages או Netlify) ולרשום כאן את הכתובת שלו. כרטיסי הנייר עובדים בלי זה.</div>` : ''}
+    <button class="btn primary big" onclick="startLobby(${i})">פתיחת הלובי ▶</button>
+  </div></div>`);
+}
+function startLobby(i) {
+  const phones = $('#mPh').checked, cards = $('#mCd').checked;
+  if (!phones && !cards) return alert('בחרו לפחות שיטת מענה אחת');
+  const cardCount = Math.max(1, Math.min(QCDetector.count, +$('#cc').value || 30));
+  const ju = $('#ju').value.trim();
+  Object.assign(settings, { phones, cards, cardCount, speed: $('#spd').checked });
+  if (ju !== defaultJoinUrl() || settings.joinUrl) settings.joinUrl = ju;
+  saveSettings();
+  G = { quiz: JSON.parse(JSON.stringify(quizzes[i])), phones, cards, cardCount, speed: settings.speed, joinUrl: ju, players: new Map(), names: new Map(), scanners: new Set(), qi: -1, phase: 'lobby', answers: new Map(), pin: null, peer: null, netMsg: '', seq: 0 };
+  renderLobby();
+  if (phones || cards) hostNet();
+}
+async function hostNet() {
+  const g = G;
+  try { await loadScript(PEER_URL); } catch (e) { g.netMsg = 'אין חיבור לאינטרנט — הטלפונים לא יוכלו להצטרף' + (g.cards ? '. כרטיסי הנייר עובדים כרגיל.' : '.'); renderLobby(); return; }
+  const attempt = n => {
+    if (G !== g) return;
+    const pin = String(100000 + Math.floor(Math.random() * 900000));
+    const peer = new Peer('quizcard-' + pin, { debug: 0 });
+    g.peer = peer;
+    peer.on('open', () => { if (G !== g) return peer.destroy(); g.pin = pin; g.netMsg = ''; renderLobby(); });
+    peer.on('connection', conn => hostConn(conn));
+    peer.on('disconnected', () => { if (G === g && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) { } }, 1000); });
+    peer.on('error', e => {
+      if (G !== g) return;
+      if (e.type === 'unavailable-id' && n < 5) { peer.destroy(); attempt(n + 1); }
+      else if (!g.pin) { g.netMsg = 'לא הצלחנו לפתוח משחק ברשת (' + e.type + ')' + (g.cards ? ' — כרטיסי הנייר עובדים כרגיל.' : ''); renderLobby(); }
+    });
+  };
+  attempt(0);
+}
+const send = (conn, m) => { try { if (conn && conn.open) conn.send(m); } catch (e) { } };
+function hostConn(conn) {
+  const g = G;
+  conn.on('data', m => {
+    if (G !== g || !m || typeof m !== 'object') return;
+    if (m.type === 'join') {
+      let name = String(m.name || '').trim().slice(0, 20) || 'שחקן';
+      let id = g.names.get(name.toLowerCase()), p = id && g.players.get(id);
+      if (p && p.conn && p.conn.open && p.conn !== conn) {
+        let k = 2; while (g.names.has((name + ' ' + k).toLowerCase())) k++;
+        name = name + ' ' + k; p = null;
+      }
+      if (!p) { id = 'p' + (++g.seq); p = { id, name, kind: 'phone', score: 0, correct: 0 }; g.players.set(id, p); g.names.set(name.toLowerCase(), id); }
+      p.conn = conn; conn.pid = id;
+      send(conn, { type: 'welcome', name: p.name, score: p.score });
+      if (g.phase === 'question') send(conn, qMsg());
+      if (g.phase === 'lobby') { g.newest = p.id; beep(880, .08); renderLobby(); } else updCount();
+    } else if (m.type === 'answer') {
+      const p = g.players.get(conn.pid);
+      if (!p || g.phase !== 'question' || m.qi !== g.qi || g.answers.has(p.id)) return;
+      const q = g.quiz.questions[g.qi], c = +m.choice;
+      if (!(c >= 0 && c < q.answers.length)) return;
+      g.answers.set(p.id, { choice: c, t: Date.now() - g.qStart, kind: 'phone' });
+      updCount();
+      if (!g.cards) { const online = [...g.players.values()].filter(x => x.kind === 'phone' && x.conn && x.conn.open).length; if (g.answers.size >= online) setTimeout(reveal, 400); }
+    } else if (m.type === 'scanner') {
+      conn.scanner = true; g.scanners.add(conn);
+      send(conn, { type: 'scanok', cards: g.cardCount, phase: g.phase, qi: g.qi });
+      if (g.phase === 'lobby') renderLobby();
+    } else if (m.type === 'scan' && conn.scanner) {
+      registerCard(+m.card, +m.ans);
+    }
+  });
+  conn.on('close', () => { if (G !== g) return; g.scanners.delete(conn); if (g.phase === 'lobby') renderLobby(); });
+}
+function broadcast(m) { if (!G) return; for (const p of G.players.values()) send(p.conn, m); for (const c of G.scanners) send(c, m); }
+function kick(id) {
+  const p = G.players.get(id); if (!p) return;
+  send(p.conn, { type: 'kicked' }); G.players.delete(id); G.names.delete(p.name.toLowerCase()); renderLobby();
+}
+function cardName(n) { return roster[n - 1] || ''; }
+function registerCard(n, ans) {
+  if (!G || G.phase !== 'question' || !(n >= 1 && n <= G.cardCount)) return;
+  const q = G.quiz.questions[G.qi]; if (!(ans >= 0 && ans < q.answers.length)) return;
+  const id = 'c' + n;
+  if (!G.players.has(id)) G.players.set(id, { id, name: cardName(n) || 'כרטיס ' + n, num: n, kind: 'card', score: 0, correct: 0 });
+  const prev = G.answers.get(id);
+  if (!prev || prev.choice !== ans) {
+    if (!prev) beep(990, .05, 'triangle', .08);
+    G.answers.set(id, { choice: ans, t: Date.now() - G.qStart, kind: 'card' });
+    updCount();
+  }
+}
+function renderLobby() {
+  if (!G || G.phase !== 'lobby') return;
+  const phones = [...G.players.values()].filter(p => p.kind === 'phone');
+  const link = G.joinUrl && G.pin ? G.joinUrl + '#join=' + G.pin : '';
+  view(`<div class="game">
+  <div class="lob-top">
+    ${G.phones ? `<div class="pinbox">${G.pin ? `<div>היכנסו מהטלפון ל־<b dir="ltr">${esc(G.joinUrl || 'כתובת לא הוגדרה')}</b></div><div class="pin">קוד משחק: <b dir="ltr">${G.pin}</b></div>`
+      : `<div>${esc(G.netMsg || 'פותח משחק ברשת...')}</div>`}</div><div class="qr" id="qr"></div>` : ''}
+    ${G.cards ? `<div class="pinbox"><div>🃏 כרטיסים 1–${G.cardCount} פעילים</div>
+      <small>סורקים במצלמה של המחשב${G.pin && G.joinUrl ? `, או מטלפון של המורה:<br><b dir="ltr" style="font-size:14px">${esc(G.joinUrl)}#scan=${G.pin}</b>` : ''}</small>
+      ${G.scanners.size ? `<small>✅ ${G.scanners.size} טלפון סורק מחובר</small>` : ''}</div>` : ''}
+  </div>
+  <h1 class="center" style="margin:6px 0">${esc(G.quiz.title)}</h1>
+  <div class="chips">${phones.map(p => `<span class="chip${p.id === G.newest ? ' new' : ''}" onclick="kick('${p.id}')" title="לחיצה מסירה את השחקן">${esc(p.name)}</span>`).join('') || (G.phones ? '<span class="muted" style="color:#cbb8f0">ממתינים לשחקנים...</span>' : '')}</div>
+  <div class="bottom"><button class="btn" onclick="quitGame()">יציאה</button><span style="font-size:22px;font-weight:800">${G.phones ? '👤 ' + phones.length : ''}</span>
+    <div class="row"><button class="btn" onclick="toggleFS()">⛶ מסך מלא</button><button class="btn primary big" onclick="nextQuestion()">התחלה ▶</button></div></div>
+  </div>`, 'g');
+  if (link) loadScript(QR_URL).then(() => {
+    const el = document.getElementById('qr'); if (!el) return;
+    const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); el.innerHTML = qr.createSvgTag(5, 2);
+  }).catch(() => { });
+}
+function toggleFS() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { } }
+function qMsg() { const q = G.quiz.questions[G.qi]; return { type: 'question', qi: G.qi, total: G.quiz.questions.length, text: q.text, answers: q.answers, time: q.time }; }
+function nextQuestion() {
+  if (!G) return;
+  if (G.qi + 1 >= G.quiz.questions.length) return endGame();
+  G.qi++; G.phase = 'intro'; G.answers = new Map();
+  const q = G.quiz.questions[G.qi], n = G.quiz.questions.length;
+  broadcast({ type: 'getready', qi: G.qi, total: n });
+  view(`<div class="game intro"><div class="qbar"><span>שאלה ${G.qi + 1} מתוך ${n}</span></div>
+    <div class="qtext">${esc(q.text)}</div><div class="progress"><div></div></div></div>`, 'g');
+  beep(440, .1);
+  const qi = G.qi; setTimeout(() => { if (G && G.qi === qi && G.phase === 'intro') startQuestion(); }, 3000);
+}
+function startQuestion() {
+  const q = G.quiz.questions[G.qi], n = G.quiz.questions.length;
+  G.phase = 'question'; G.qStart = Date.now(); G.T = q.time; G.lastLeft = -1;
+  broadcast(qMsg());
+  view(`<div class="game">
+  <div class="qbar"><span>שאלה ${G.qi + 1}/${n}</span><span class="timer" id="tm">${q.time || '∞'}</span><span id="cnt">0 תשובות</span></div>
+  <div class="qtext">${esc(q.text)}</div>
+  <div class="qmid">${q.image ? `<img class="qimg" src="${q.image}" alt="">` : ''}${G.cards ? '<div class="campanel" id="campanel"></div>' : ''}</div>
+  ${G.cards ? `<div class="cchips" id="cchips">${Array.from({ length: G.cardCount }, (_, i) => `<span class="cc" id="cc${i + 1}">${i + 1}${cardName(i + 1) ? ' ' + esc(cardName(i + 1)) : ''}</span>`).join('')}</div>` : ''}
+  <div class="ans-grid">${q.answers.map((a, j) => `<div class="ans c${j}">${shape(j)}<span class="al">${LET[j]}</span><span>${esc(a)}</span></div>`).join('')}</div>
+  <div class="bottom"><button class="btn" onclick="quitGame()">יציאה</button><button class="btn primary" onclick="reveal()">חשיפת התשובה ⏭</button></div></div>`, 'g');
+  if (G.cards) {
+    CAM.maxId = G.cardCount; CAM.hist = {}; CAM.active = true; CAM.onDetect = registerCard;
+    CAM.isRecorded = id => G.answers.has('c' + id);
+    camAttach($('#campanel'));
+  }
+  clearInterval(G.tick);
+  if (G.T) G.tick = setInterval(() => {
+    if (!G || G.phase !== 'question') return;
+    const left = Math.max(0, Math.ceil(G.T - (Date.now() - G.qStart) / 1000));
+    const el = $('#tm'); if (el) el.textContent = left;
+    if (left !== G.lastLeft) { G.lastLeft = left; if (left > 0 && left <= 5) beep(660, .07); }
+    if (left <= 0) reveal();
+  }, 200);
+}
+function updCount() {
+  if (!G || G.phase !== 'question') return;
+  const el = $('#cnt'); if (el) el.textContent = G.answers.size + ' תשובות';
+  if (G.cards) for (const id of G.answers.keys()) if (id[0] === 'c') { const c = document.getElementById('cc' + id.slice(1)); if (c) c.classList.add('on'); }
+}
+function ranked() { return [...G.players.values()].filter(p => p.kind === 'phone' || p.played).sort((a, b) => b.score - a.score); }
+function reveal() {
+  if (!G || G.phase !== 'question') return;
+  clearInterval(G.tick); G.phase = 'reveal'; CAM.active = false;
+  const q = G.quiz.questions[G.qi], counts = q.answers.map(() => 0);
+  for (const p of G.players.values()) { p.gain = 0; p.ok = false; p.answered = false; }
+  for (const [id, a] of G.answers) {
+    counts[a.choice]++;
+    const p = G.players.get(id); if (!p) continue;
+    p.answered = true; p.played = true; p.ok = a.choice === q.correct;
+    if (p.ok) { p.correct++; p.gain = (a.kind === 'card' || !G.speed || !G.T) ? 1000 : Math.round(1000 * (1 - Math.min(1, a.t / 1000 / G.T) / 2)); p.score += p.gain; }
+  }
+  const list = ranked(); list.forEach((p, i) => p.rank = i + 1);
+  for (const p of G.players.values()) if (p.kind === 'phone') send(p.conn, { type: 'result', ok: p.ok, answered: p.answered, gain: p.gain, score: p.score, rank: p.rank, total: list.length, correct: q.correct, correctText: q.answers[q.correct] });
+  for (const c of G.scanners) send(c, { type: 'reveal' });
+  chime();
+  const max = Math.max(1, ...counts), last = G.qi + 1 >= G.quiz.questions.length;
+  view(`<div class="game">
+  <div class="qbar"><span>שאלה ${G.qi + 1}/${G.quiz.questions.length}</span><span>${G.answers.size} ענו</span></div>
+  <div class="qtext">${esc(q.text)}</div>
+  <div class="bars">${q.answers.map((a, j) => `<div class="bar"><span>${counts[j]}${j === q.correct ? ' ✔' : ''}</span><div class="b c${j}" style="height:${counts[j] / max * 80}%;${j === q.correct ? '' : 'opacity:.4'}"></div>${shape(j, 26)}</div>`).join('')}</div>
+  ${G.cards ? `<div class="cchips">${Array.from({ length: G.cardCount }, (_, i) => { const a = G.answers.get('c' + (i + 1)); return `<span class="cc ${a ? (a.choice === q.correct ? 'ok' : 'bad') : ''}">${i + 1}${cardName(i + 1) ? ' ' + esc(cardName(i + 1)) : ''}${a ? ' · ' + LET[a.choice] : ''}</span>`; }).join('')}</div>` : ''}
+  <div class="ans-grid">${q.answers.map((a, j) => `<div class="ans c${j} ${j === q.correct ? 'right' : 'dim'}">${shape(j)}<span class="al">${LET[j]}</span><span>${esc(a)}</span>${j === q.correct ? '<span class="cnt">✔</span>' : ''}</div>`).join('')}</div>
+  <div class="bottom"><button class="btn" onclick="quitGame()">יציאה</button><button class="btn primary big" onclick="${last ? 'endGame()' : 'showBoard()'}">${last ? 'לתוצאות הסופיות 🏆' : 'טבלת המובילים ▶'}</button></div></div>`, 'g');
+}
+function showBoard() {
+  G.phase = 'board';
+  const list = ranked().slice(0, 5);
+  view(`<div class="game"><h1 class="center">טבלת המובילים</h1>
+  <div class="board">${list.map(p => `<div class="brow"><span>${p.rank}. ${esc(p.name)}${p.gain ? ` <small style="color:#26890c">+${p.gain}</small>` : ''}</span><span>${p.score}</span></div>`).join('') || '<p class="center">עדיין אין משתתפים</p>'}</div>
+  <div style="flex:1"></div>
+  <div class="bottom"><button class="btn" onclick="quitGame()">יציאה</button><button class="btn primary big" onclick="nextQuestion()">לשאלה הבאה ▶</button></div></div>`, 'g');
+}
+function endGame() {
+  if (!G) return;
+  clearInterval(G.tick); G.phase = 'end'; CAM.active = false; camStop();
+  const list = ranked(); list.forEach((p, i) => p.rank = i + 1);
+  for (const p of G.players.values()) if (p.kind === 'phone') send(p.conn, { type: 'end', rank: p.rank, total: list.length, score: p.score });
+  for (const c of G.scanners) send(c, { type: 'end' });
+  chime(); setTimeout(chime, 500);
+  const top = list.slice(0, 3), order = [1, 0, 2], hts = ['100%', '75%', '55%'], medal = ['🥇', '🥈', '🥉'];
+  view(`<div class="game"><h1 class="center">🏆 ${esc(G.quiz.title)}</h1>
+  <div class="podium">${order.filter(i => top[i]).map(i => `<div class="pod" style="height:${hts[i]}"><span class="m">${medal[i]}</span>${esc(top[i].name)}<span>${top[i].score}</span></div>`).join('')}</div>
+  <div class="board">${list.slice(3, 20).map(p => `<div class="brow"><span>${p.rank}. ${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div>
+  <div class="bottom"><button class="btn" onclick="exportResults()">⬇ ייצוא תוצאות (CSV)</button><button class="btn primary big" onclick="home()">סיום</button></div></div>`, 'g');
+}
+function exportResults() {
+  const rows = [['מקום', 'שם', 'סוג', 'ניקוד', 'תשובות נכונות']].concat(ranked().map(p => [p.rank, p.name, p.kind === 'card' ? 'כרטיס ' + p.num : 'טלפון', p.score, p.correct]));
+  download('תוצאות - ' + G.quiz.title.replace(/[\\/:*?"<>|]/g, '') + '.csv', '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+}
+function quitGame() { if (G && G.phase !== 'end' && !confirm('לצאת מהמשחק?')) return; home(); }
+function teardown() {
+  CAM.active = false; camStop();
+  if (G) { clearInterval(G.tick); try { G.peer && G.peer.destroy(); } catch (e) { } G = null; }
+  if (P.peer) { try { P.peer.destroy(); } catch (e) { } }
+  for (const k in P) delete P[k];
+}
+
+/* ---------------- player (phone) ---------------- */
+const P = {};
+function joinView(pin = '', msg = '') {
+  view(`<div class="game pv"><div class="pbox"><div class="logo">QuizCard</div>
+    <input id="jp" inputmode="numeric" maxlength="6" placeholder="קוד משחק" value="${esc(pin)}" dir="ltr">
+    <input id="jn" maxlength="20" placeholder="הכינוי שלך" value="${esc(store.get('qc_nick', ''))}">
+    <button class="btn primary big" id="jb" onclick="doJoin()">כניסה!</button><div class="err" style="color:#c01030" id="jerr">${esc(msg)}</div></div></div>`, 'g');
+}
+function jerr(t) { const e = $('#jerr'); if (e) e.textContent = t; const b = $('#jb'); if (b) { b.disabled = false; b.textContent = 'כניסה!'; } }
+async function doJoin() {
+  const pin = $('#jp').value.trim(), name = $('#jn').value.trim();
+  if (!/^\d{6}$/.test(pin)) return jerr('קוד המשחק הוא 6 ספרות');
+  if (!name) return jerr('נא לכתוב כינוי');
+  store.set('qc_nick', name);
+  $('#jb').disabled = true; $('#jb').textContent = 'מתחבר...';
+  connectTo(pin, conn => conn.send({ type: 'join', name }), onPMsg, () => pMsg('החיבור למשחק נותק', '🔌', '<button class="btn primary" onclick="joinView(P.pin||\'\')">התחברות מחדש</button>'));
+}
+async function connectTo(pin, onOpen, onData, onClose) {
+  try { await loadScript(PEER_URL); } catch (e) { return jerr('אין חיבור לאינטרנט'); }
+  if (P.peer) try { P.peer.destroy(); } catch (e) { }
+  P.pin = pin; P.peer = new Peer({ debug: 0 });
+  P.peer.on('open', () => {
+    const conn = P.peer.connect('quizcard-' + pin, { reliable: true, serialization: 'json' }); P.conn = conn;
+    conn.on('open', () => onOpen(conn)); conn.on('data', onData); conn.on('close', onClose);
+  });
+  P.peer.on('error', e => jerr(e.type === 'peer-unavailable' ? 'לא נמצא משחק עם הקוד הזה' : 'שגיאת חיבור (' + e.type + ')'));
+}
+function pMsg(title, icon, sub = '', cls = '') { view(`<div class="game"><div class="pmsg"><span class="ic">${icon}</span>${title}${sub ? `<small>${sub}</small>` : ''}</div></div>`, 'g ' + cls); }
+function onPMsg(m) {
+  switch (m.type) {
+    case 'welcome': P.name = m.name; pMsg(`אתה בפנים, ${esc(m.name)}!`, '✅', 'רואים את השם שלך על המסך? מחכים שהמשחק יתחיל'); break;
+    case 'getready': pMsg(`שאלה ${m.qi + 1} מתוך ${m.total}`, '👀', 'הסתכלו על המסך — מתכוננים...'); break;
+    case 'question': P.qi = m.qi; P.answered = false;
+      view(`<div class="game pq"><div class="pqh">שאלה ${m.qi + 1}/${m.total}</div><div class="pqt">${esc(m.text)}</div>
+      <div class="ans-grid">${m.answers.map((a, j) => `<button class="ans c${j}" onclick="pAnswer(${j})">${shape(j, 44)}<span>${esc(a)}</span></button>`).join('')}</div></div>`, 'g');
+      try { navigator.vibrate && navigator.vibrate(60); } catch (e) { } break;
+    case 'result': {
+      const sub = `${m.ok ? '+' + m.gain + ' נקודות<br>' : (m.answered ? 'התשובה הנכונה: ' + esc(m.correctText) + '<br>' : 'התשובה הנכונה: ' + esc(m.correctText) + '<br>')}ניקוד: ${m.score} · מקום ${m.rank} מתוך ${m.total}`;
+      pMsg(m.ok ? 'נכון!' : (m.answered ? 'לא נכון' : 'לא הספקת לענות'), m.ok ? '✔' : '✖', sub, m.ok ? 'ok' : 'bad');
+      try { navigator.vibrate && navigator.vibrate(m.ok ? [80, 60, 80] : 250); } catch (e) { } break;
+    }
+    case 'end': pMsg(`סיימת במקום ${m.rank} מתוך ${m.total}`, m.rank <= 3 ? ['🥇', '🥈', '🥉'][m.rank - 1] : '🏁', `ניקוד סופי: ${m.score}`); break;
+    case 'kicked': pMsg('הוסרת מהמשחק', '🚫'); try { P.conn.close(); } catch (e) { } break;
+  }
+}
+function pAnswer(j) { if (P.answered) return; P.answered = true; send(P.conn, { type: 'answer', qi: P.qi, choice: j }); pMsg('התשובה נשלחה', '⏳', 'מחכים לשאר המשתתפים...'); }
+
+/* ---------------- scanner phone (teacher) ---------------- */
+function scanView(pin) {
+  view(`<div class="game pv"><div class="pbox"><div class="logo">סורק כרטיסים</div>
+    <input id="jp" inputmode="numeric" maxlength="6" placeholder="קוד משחק" value="${esc(pin)}" dir="ltr">
+    <button class="btn primary big" id="jb" onclick="doScan()">התחברות כסורק</button><div class="err" id="jerr"></div></div></div>`, 'g');
+}
+function doScan() {
+  const pin = $('#jp').value.trim(); if (!/^\d{6}$/.test(pin)) return jerr('קוד המשחק הוא 6 ספרות');
+  $('#jb').disabled = true; $('#jb').textContent = 'מתחבר...';
+  const sent = {};
+  connectTo(pin, conn => conn.send({ type: 'scanner' }), m => {
+    if (m.type === 'scanok') {
+      view(`<div class="game"><div class="qbar"><span>📷 סורק · קוד ${esc(pin)}</span><span id="sst"></span></div><div id="campanel"></div>
+      <p class="center" style="margin:0">כוונו את המצלמה לכיתה. מסגרת ירוקה = הכרטיס נקלט.</p></div>`, 'g');
+      CAM.maxId = m.cards; CAM.isRecorded = id => !!sent[id]; CAM.active = m.phase === 'question';
+      CAM.onDetect = (id, ans) => { const s = sent[id], now = Date.now(); if (!s || s.ans !== ans || now - s.t > 1500) { sent[id] = { ans, t: now }; send(P.conn, { type: 'scan', card: id, ans }); } };
+      camAttach($('#campanel')); sst(CAM.active ? 'שאלה פתוחה — סורקים' : 'ממתין לשאלה');
+    } else if (m.type === 'question') { for (const k in sent) delete sent[k]; CAM.hist = {}; CAM.active = true; sst(`שאלה ${m.qi + 1} — סורקים`); }
+    else if (m.type === 'reveal' || m.type === 'getready') { CAM.active = false; sst('ממתין לשאלה הבאה'); }
+    else if (m.type === 'end') { CAM.active = false; camStop(); pMsg('המשחק הסתיים', '🏁'); }
+  }, () => { CAM.active = false; camStop(); pMsg('החיבור נותק', '🔌'); });
+}
+function sst(t) { const e = $('#sst'); if (e) e.textContent = t; }
+
+/* ---------------- router ---------------- */
+(function route() {
+  const h = location.hash;
+  let m;
+  if ((m = h.match(/^#join=?(\d*)/))) joinView(m[1]);
+  else if ((m = h.match(/^#scan=?(\d*)/))) scanView(m[1]);
+  else home();
+})();
+
+</script>
+</body>
+</html>
