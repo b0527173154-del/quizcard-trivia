@@ -362,12 +362,27 @@ function home() {
     <label class="btn">📂 ייבוא חידון<input type="file" accept=".json,application/json" hidden onchange="importQuiz(this.files[0])"></label>
     <button class="btn" onclick="cardsView()">🖨️ הדפסת כרטיסים</button>
     <button class="btn" onclick="joinView()">📱 הצטרפות כשחקן</button>
+    <button class="btn" id="libBtn" onclick="libraryView()" hidden>📚 חידונים מוכנים</button>
   </div>
   <div class="list">${quizzes.map((z, i) => `<div class="qitem"><div><b>${esc(z.title || 'ללא שם')}</b><small>${z.questions.length} שאלות</small></div>
     <div class="row"><button class="btn primary" onclick="setupGame(${i})">▶ הפעלה</button><button class="btn" onclick="editQuiz(${i})">עריכה</button>
     <button class="btn" onclick="dupQuiz(${i})">שכפול</button><button class="btn" onclick="exportQuiz(${i})">ייצוא</button><button class="btn danger" onclick="delQuiz(${i})">מחיקה</button></div></div>`).join('')}</div>
   </div>`);
+  showLibBtn();
 }
+let LIB = null;
+function loadLibrary() {
+  if (LIB) return Promise.resolve(LIB);
+  return fetch('library.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => (LIB = Array.isArray(j) ? j : []));
+}
+function showLibBtn() { if (!/^https?:/.test(location.protocol)) return; loadLibrary().then(l => { const b = document.getElementById('libBtn'); if (b && l.length) b.hidden = false; }).catch(() => { }); }
+function libraryView() {
+  view(`<div class="wrap"><header class="top"><button class="btn" onclick="home()">→ חזרה</button><h2>חידונים מוכנים</h2></header>
+  <div class="list">${LIB.map((z, i) => { const have = quizzes.some(q => q.title === z.title);
+    return `<div class="qitem"><div><b>${esc(z.title)}</b><small>${z.questions.length} שאלות</small></div>
+    <div class="row">${have ? '<span class="muted">✔ כבר ברשימה שלך</span>' : `<button class="btn primary" onclick="addLib(${i})">+ הוספה לחידונים שלי</button>`}</div></div>`; }).join('')}</div></div>`);
+}
+function addLib(i) { quizzes.push(JSON.parse(JSON.stringify(LIB[i]))); saveQuizzes(); libraryView(); }
 function dupQuiz(i) { const z = JSON.parse(JSON.stringify(quizzes[i])); z.title += ' (עותק)'; quizzes.splice(i + 1, 0, z); saveQuizzes(); home(); }
 function delQuiz(i) { if (!confirm(`למחוק את "${quizzes[i].title}"?`)) return; quizzes.splice(i, 1); if (!quizzes.length) quizzes.push(sampleQuiz()); saveQuizzes(); home(); }
 function exportQuiz(i) { download((quizzes[i].title || 'quiz').replace(/[\\/:*?"<>|]/g, '') + '.json', JSON.stringify(quizzes[i], null, 1)); }
