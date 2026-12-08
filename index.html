@@ -655,7 +655,7 @@ function renderLobby() {
   const link = G.joinUrl && G.pin ? G.joinUrl + '#join=' + G.pin : '';
   view(`<div class="game">
   <div class="lob-top">
-    ${G.phones ? `<div class="pinbox">${G.pin ? `<div>היכנסו מהטלפון ל־<b dir="ltr">${esc(G.joinUrl || 'כתובת לא הוגדרה')}</b></div><div class="pin">קוד משחק: <b dir="ltr">${G.pin}</b></div>`
+    ${G.phones ? `<div class="pinbox">${G.pin ? `<div>היכנסו מהטלפון ל־<b dir="ltr">${esc(G.joinUrl || 'כתובת לא הוגדרה')}</b></div><div class="pin">קוד משחק: <b dir="ltr">${G.pin}</b></div><button class="btn sm" style="align-self:center" onclick="copyJoin(this)">📋 העתקת קישור ההצטרפות</button>`
       : `<div>${esc(G.netMsg || 'פותח משחק ברשת...')}</div>`}</div><div class="qr" id="qr"></div>` : ''}
     ${G.cards ? `<div class="pinbox"><div>🃏 כרטיסים 1–${G.cardCount} פעילים</div>
       <small>סורקים במצלמה של המחשב${G.pin && G.joinUrl ? `, או מטלפון של המורה:<br><b dir="ltr" style="font-size:14px">${esc(G.joinUrl)}#scan=${G.pin}</b>` : ''}</small>
@@ -671,6 +671,12 @@ function renderLobby() {
     const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); el.innerHTML = qr.createSvgTag(5, 2);
   }).catch(() => { });
 }
+function copyJoin(btn) {
+  const link = G.joinUrl + '#join=' + G.pin;
+  const done = () => { btn.textContent = '✔ הועתק'; setTimeout(() => { btn.textContent = '📋 העתקת קישור ההצטרפות'; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done)); else fallbackCopy(link, done);
+}
+function fallbackCopy(t, done) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); done(); } catch (e) { prompt('העתיקו את הקישור:', t); } x.remove(); }
 function toggleFS() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { } }
 function qMsg() { const q = G.quiz.questions[G.qi]; return { type: 'question', qi: G.qi, total: G.quiz.questions.length, text: q.text, answers: q.answers, time: q.time }; }
 function nextQuestion() {
